@@ -1,119 +1,84 @@
-import React from 'react'
-import './Login.css'
-import { useFormik } from 'formik'
-import axios from 'axios'
+import React, { useState } from 'react';
+import './Login.css';
+import { useFormik } from 'formik';
 import { Link, useNavigate } from 'react-router-dom';
-import { Button} from 'react-bootstrap';
+import { Button } from 'react-bootstrap';
+import api from '../../services/api';
 
-const validateForm=(formValue)=>{
-        let errors={};
-        let validateEmail=/^([a-z0-9._]+)@([a-z]{5,20}).([a-z.]{2,20})$/
-
-
-
-
-
-        if(!formValue.email)
-        {
-            errors.email="Please enter Email"
-        }
-        else if(!validateEmail.test(formValue.email))
-        {
-            errors.email="Invalid email";
-        }
-        if(!formValue.password)
-        {
-            errors.password="Please enter Password"
-        }
-        console.log("Errors: ",errors);
-        return errors;
-
-}
-
+const validateForm = values => {
+  const errors = {};
+  if (!values.email) errors.email = 'Please enter your email';
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) errors.email = 'Enter a valid email';
+  if (!values.password) errors.password = 'Please enter your password';
+  return errors;
+};
 
 export default function Login() {
+  const navigate = useNavigate();
+  const [serverError, setServerError] = useState('');
 
-    const navigate=useNavigate()
+  const formik = useFormik({
+    initialValues: { email: '', password: '' },
+    validate: validateForm,
+    onSubmit: async values => {
+      setServerError('');
+      try {
+        const response = await api.post('/users/login', values);
+        const token = response.data.data?.token || response.data.token;
+        const user = response.data.data?.user;
 
-    const formik=useFormik({
-        initialValues:{
-            email:'',
-            password:''
-        },
-        validate:validateForm,
-
-   
-        onSubmit:(values)=>{
-            console.log("Recieved Values:",values);
-
-         
-            axios.post('https://node-project-storage.herokuapp.com/postLoginData',values)
-            .then(res=>{
-                console.log("Axios Response: ",res.data);
-
-                window.sessionStorage.setItem("TokenValue",res.data.token);
-
-                alert("You have Successfully logged in");
-
-                navigate('/ProductPage')
-            })
-            .catch(err=>{
-                console.log("Axios error",err);
-            })
+        if (!token || !user) {
+          throw new Error('The API returned an incomplete login response.');
         }
-    })
+
+        window.sessionStorage.setItem('TokenValue', token);
+        window.sessionStorage.setItem('UserData', JSON.stringify(user));
+        navigate('/ProductPage');
+      } catch (error) {
+        setServerError(error.response?.data?.message || error.message || 'Unable to log in. Please try again.');
+      }
+    }
+  });
 
   return (
-    <div >
-      <div className='background'>
-        <div>
-        <form onSubmit={formik.handleSubmit}  className='rtu'>
+    <div className="background">
+      <form onSubmit={formik.handleSubmit} className="rtu">
+        <h2 className="login">Log In Form</h2>
+        {serverError && <p role="alert" className="invalid">{serverError}</p>}
 
-          
+        <label htmlFor="email" className="em">Email:</label>
+        <input
+          id="email"
+          type="email"
+          name="email"
+          placeholder="Enter email"
+          value={formik.values.email}
+          onChange={formik.handleChange}
+          onBlur={formik.handleBlur}
+          className="input1"
+          autoComplete="email"
+        />
+        {formik.touched.email && formik.errors.email && <span className="invalid">{formik.errors.email}</span>}
 
-            <h2 style={{marginBotton:"50px"}} className="login">Log In Form</h2>
-            <br/>
-            <label htmlFor="email" className='em'>Email:</label>
-            <br/>
-            <input type="email" name="email" 
-            placeholder="Enter email"
-            value={formik.values.email}
-            onChange={formik.handleChange}
-            onBlur={formik.handleBlur} className="input1"/>
-            {formik.touched.email && formik.errors.email ? (<span className='invalid'>{formik.errors.email}</span>):null}
-            <br/>
-            <br/>
-            <br/>
+        <label htmlFor="password" className="pass">Password:</label>
+        <input
+          id="password"
+          type="password"
+          name="password"
+          placeholder="Enter password"
+          value={formik.values.password}
+          onChange={formik.handleChange}
+          onBlur={formik.handleBlur}
+          className="input2"
+          autoComplete="current-password"
+        />
+        {formik.touched.password && formik.errors.password && <span className="invalid2">{formik.errors.password}</span>}
 
-
-            
-            <label htmlFor="password" className="pass">Password:</label>
-            <br/>
-            <input type="password" name="password" 
-            placeholder="Enter password"
-            value={formik.values.password}
-            onChange={formik.handleChange}
-            onBlur={formik.handleBlur}
-            className="input2"
-           />
-            {formik.touched.password && formik.errors.password ? (<span className='invalid2'>{formik.errors.password}</span>):null}
-            <br/>
-            <br/>
-            <Button type='submit' variant="info" disabled={!(formik.isValid && formik.dirty)} className="btnLogin">Press here</Button>
-            <br/>
-            <br/>
-
-
-           <Link to='/RegPage' className='notMem' style={{marginLeft: "2vh", fontWeight: "bolder",
-  fontSize: "22px "}}>Not a member? Register here</Link>
-     
-            
-       </form> 
-       </div>
-       </div>
-
+        <Button type="submit" variant="info" disabled={formik.isSubmitting || !formik.isValid || !formik.dirty} className="btnLogin">
+          {formik.isSubmitting ? 'Logging in...' : 'Log in'}
+        </Button>
+        <p><Link to="/RegPage" className="notMem">Not a member? Register here</Link></p>
+      </form>
     </div>
-  )
+  );
 }
-
-
