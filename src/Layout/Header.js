@@ -1,94 +1,53 @@
-import React from 'react'
-import { Navbar, Nav, Container, Button, NavDropdown } from 'react-bootstrap'
-import { Link } from 'react-router-dom'
-import { useNavigate } from 'react-router-dom'
-
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faSignOut, faAnglesRight, faSignIn, faCartShopping } from '@fortawesome/free-solid-svg-icons'
-
-import { FcShop } from "react-icons/fc";
-import { FaShoppingCart } from "react-icons/fa";
-import { HiUserAdd } from "react-icons/hi";
-
-
-
-
-
-import './Header.css'
+import React from 'react';
+import { Navbar, Nav, Button, NavDropdown } from 'react-bootstrap';
+import { Link, useNavigate } from 'react-router-dom';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faSignOut, faSignIn } from '@fortawesome/free-solid-svg-icons';
+import { FcShop } from 'react-icons/fc';
+import { FaShoppingCart } from 'react-icons/fa';
+import './Header.css';
 
 export default function Header() {
-
-
-
-
   const navigate = useNavigate();
-
-  const LogOut = () => {
-
-    window.sessionStorage.clear()
-
-    alert("You have successfully logged out your account. ")
-    navigate('/LoginPage')
-  }
-
   const authToken = window.sessionStorage.getItem('TokenValue');
 
+  const logOut = () => {
+    window.sessionStorage.removeItem('TokenValue');
+    window.sessionStorage.removeItem('UserData');
+    navigate('/LoginPage');
+  };
+
   return (
-    <div>
-      <Navbar bg="light" variant="light" >
-
-        <Navbar.Brand className="heading" style={{ fontFamily: "Lucida Handwriting", marginLeft: "90px" }}>
-          <FcShop style={{ fontSize: "80px" }} /> <strong>Denims FX</strong>
-
-        </Navbar.Brand>
-        <Nav className="mx-auto fs-5" expand="lg">
-          <Nav.Link style={{ marginLeft: "56px", marginRight: "15px" }} as={Link} to="/" className="navBarHover">Home</Nav.Link>
+    <Navbar bg="light" variant="light" expand="lg">
+      <Navbar.Brand as={Link} to="/" className="heading" style={{ fontFamily: 'Lucida Handwriting', marginLeft: '30px' }}>
+        <FcShop style={{ fontSize: '65px' }} /> <strong>Denims FX</strong>
+      </Navbar.Brand>
+      <Navbar.Toggle aria-controls="main-navbar" />
+      <Navbar.Collapse id="main-navbar">
+        <Nav className="mx-auto fs-5 align-items-center">
+          <Nav.Link as={Link} to="/">Home</Nav.Link>
           <Nav.Link as={Link} to="/ProductPage">Products</Nav.Link>
-
-          <NavDropdown title="Trending" id="basic-nav-dropdown" style={{ marginRight: "15px" }}>
-            <NavDropdown.Item as={Link} to="/NewPage" style={{ fontSize: "20px" }}>New Releases</NavDropdown.Item>
-            <NavDropdown.Item as={Link} to="/BestPage" style={{ fontSize: "20px" }}>Best Sellers</NavDropdown.Item>
-            <NavDropdown.Item as={Link} to="/FlatPage" style={{ fontSize: "20px" }}>Flat 50% Off</NavDropdown.Item>
+          <NavDropdown title="Trending" id="basic-nav-dropdown">
+            <NavDropdown.Item as={Link} to="/NewPage">New Releases</NavDropdown.Item>
+            <NavDropdown.Item as={Link} to="/BestPage">Best Sellers</NavDropdown.Item>
+            <NavDropdown.Item as={Link} to="/FlatPage">Flat 50% Off</NavDropdown.Item>
           </NavDropdown>
-
-
-
-
-          <Nav.Link as={Link} to="/AboutPage" style={{ marginRight: "15px" }}>About Us</Nav.Link>
+          <Nav.Link as={Link} to="/AboutPage">About Us</Nav.Link>
           <Nav.Link as={Link} to="/ContactPage">Contact</Nav.Link>
-
-
-          {/* <Nav.Link >Registration</Nav.Link> */}
-
-
-          <Button variant="outline-dark" style={{ marginLeft: "390px" }} className="cart"> <FaShoppingCart style={{ marginRight: "15px", fontSize: "22px" }} />  Cart
+          <Button as={Link} to="/CardPage" variant="outline-dark" className="ms-lg-3">
+            <FaShoppingCart className="me-2" /> Cart
           </Button>
-          
-          {/* <Button variant="outline-dark" style={{ marginLeft: "10px" }} as={Link} to="/RegPage"> <HiUserAdd />Register</Button>  */}
-
-       
-
-          {!authToken ?
-
-            (
-
-
-              <Button variant="outline-dark" style={{ marginLeft: "10px", height: "50px" }} as={Link} to="/LoginPage" > <FontAwesomeIcon icon={faSignIn} style={{ marginRight: "15px", fontSize: "22px", paddingTop: "5px" }}></FontAwesomeIcon >Log In</Button>
-             
-            )
-            :
-
-            <Button variant="outline-dark" style={{ marginLeft: "10px" }} onClick={LogOut}>
-              <FontAwesomeIcon icon={faSignOut} style={{ marginRight: "15px", fontSize: "22px",  }}></FontAwesomeIcon>Log Out</Button>
-
-
-          }
-
-
-
+          {!authToken ? (
+            <Button as={Link} to="/LoginPage" variant="outline-dark" className="ms-2">
+              <FontAwesomeIcon icon={faSignIn} className="me-2" /> Log In
+            </Button>
+          ) : (
+            <Button variant="outline-dark" className="ms-2" onClick={logOut}>
+              <FontAwesomeIcon icon={faSignOut} className="me-2" /> Log Out
+            </Button>
+          )}
         </Nav>
-
-      </Navbar>
-    </div>
-  )
+      </Navbar.Collapse>
+    </Navbar>
+  );
 }
