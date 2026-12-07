@@ -1,29 +1,23 @@
-# E-commerce Project — React Frontend
+# Denims FX — E-commerce Frontend
 
-A React-based online shopping interface with product browsing, category navigation, account screens, and a shopping/cart flow. This repository contains the frontend application.
+A React and React Bootstrap storefront with product categories, product detail pages, account registration/login, and a shopping cart connected to the companion Express API.
 
 ## Features
 
-- Home page with promotional carousel and site navigation.
-- Product category pages with subcategory and product-detail routes.
-- Separate sections for New, Best, and Flat product collections.
-- Login and registration forms with Formik validation.
-- About and Contact pages.
-- Cart / checkout interface and responsive layout components.
-- React Router navigation and Bootstrap-based UI components.
-
-> **Project status:** This is a learning / portfolio frontend. The checkout screen currently displays a demo confirmation; it does not process a real card payment. Do not enter real payment details.
+- Browse product categories and product details.
+- Register and log in through the e-commerce backend.
+- Store the JWT for the current browser session and attach it to protected API requests.
+- Add products to a user-specific cart, update quantities, and remove items.
+- Enter a delivery address and place Cash on Delivery orders.
+- Protect the cart/checkout route from unauthenticated visitors.
 
 ## Technology
 
 - React 18
 - React Router 6
-- React Bootstrap and Bootstrap 5
-- Redux
-- Formik
+- React Bootstrap / Bootstrap 5
 - Axios
-- React Toastify
-- Font Awesome / React Icons
+- Formik
 
 ## Run Locally
 
@@ -33,31 +27,51 @@ A React-based online shopping interface with product browsing, category navigati
 git clone https://github.com/majumder850/E-commerce-Project.git
 cd E-commerce-Project
 npm install
+```
+
+Create a `.env` file from `.env.example`:
+
+```env
+REACT_APP_API_URL=http://localhost:5000/api
+```
+
+Start the frontend:
+
+```bash
 npm start
 ```
 
-Open http://localhost:3000 in your browser.
+The React development server runs at http://localhost:3000.
 
-Create a production build:
+## Start the Backend
+
+In a separate terminal, clone and start [the backend repository](https://github.com/majumder850/e-commerce-back-end). Configure its `MONGODB`, `JWT_SECRET`, and `CLIENT_ORIGIN=http://localhost:3000` environment variables before starting it.
+
+## Import the Existing Product Catalogue
+
+The product browsing pages currently use the catalogue in `src/Components/Product/Product.json`. The backend cart stores MongoDB product IDs, so import this catalogue into the backend database once before adding products to the cart.
+
+With both repositories cloned next to each other:
 
 ```bash
-npm run build
+cd e-commerce-back-end
+npm install
+npm run import:catalog -- ../E-commerce-Project/src/Components/Product/Product.json
 ```
 
-Run the available test suite:
+The importer creates/updates categories and products. Product records are named using the category and item name, so the product detail page can find the matching database product.
 
-```bash
-npm test
-```
+## Checkout Notes
 
-## Related Backend
+- The cart and checkout require a logged-in account.
+- Checkout currently supports **Cash on Delivery only**.
+- The backend calculates order totals from its own product records; the browser does not submit prices or totals.
+- This project does not collect or process credit-card details.
 
-The separate Express and MongoDB API project is available here:
+## Deployment
 
-[ E-commerce Backend Repository ](https://github.com/majumder850/e-commerce-back-end)
+Set `REACT_APP_API_URL` in the frontend hosting environment to the deployed backend API URL ending in `/api`. Set the backend `CLIENT_ORIGIN` to the exact deployed frontend origin.
 
-The frontend's login and registration components currently reference a legacy hosted authentication endpoint. Review and configure those API calls before treating the frontend and backend as one integrated deployment.
+## Author
 
-## Repository
-
-[majumder850/E-commerce-Project](https://github.com/majumder850/E-commerce-Project)
+**Debojyoti Majumder** · [GitHub](https://github.com/majumder850)
